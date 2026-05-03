@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FitPulse — Fitness & Health Monitor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- SIDEBAR NAV -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <span class="logo-icon">⚡</span>
+    <span class="logo-text">FitPulse</span>
+  </div>
+  <nav class="nav-links">
+    <a href="#" class="nav-item active" data-page="dashboard">
+      <span class="nav-icon">◈</span><span>Dashboard</span>
+    </a>
+    <a href="#" class="nav-item" data-page="users">
+      <span class="nav-icon">◉</span><span>Users</span>
+    </a>
+    <a href="#" class="nav-item" data-page="workouts">
+      <span class="nav-icon">◆</span><span>Workouts</span>
+    </a>
+    <a href="#" class="nav-item" data-page="health">
+      <span class="nav-icon">◇</span><span>Health Records</span>
+    </a>
+    <a href="#" class="nav-item" data-page="diet">
+      <span class="nav-icon">◈</span><span>Diet Plans</span>
+    </a>
+  </nav>
+  <div class="sidebar-user-select">
+    <label>ACTIVE USER</label>
+    <select id="globalUserFilter">
+      <option value="">All Users</option>
+    </select>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main" id="main">
+
+  <!-- HAMBURGER -->
+  <button class="hamburger" id="hamburger">☰</button>
+
+  <!-- ═══════════ DASHBOARD ═══════════ -->
+  <section class="page active" id="page-dashboard">
+    <header class="page-header">
+      <h1>Analytics Dashboard</h1>
+      <span class="header-date" id="todayDate"></span>
+    </header>
+
+    <!-- Stat Cards -->
+    <div class="stat-grid">
+      <div class="stat-card accent-lime">
+        <div class="stat-label">TOTAL WORKOUTS</div>
+        <div class="stat-value" id="st-workouts">—</div>
+        <div class="stat-sub">sessions logged</div>
+      </div>
+      <div class="stat-card accent-cyan">
+        <div class="stat-label">CALORIES BURNED</div>
+        <div class="stat-value" id="st-calories">—</div>
+        <div class="stat-sub">total kcal</div>
+      </div>
+      <div class="stat-card accent-orange">
+        <div class="stat-label">AVG STEPS/DAY</div>
+        <div class="stat-value" id="st-steps">—</div>
+        <div class="stat-sub">steps tracked</div>
+      </div>
+      <div class="stat-card accent-pink">
+        <div class="stat-label">AVG SLEEP</div>
+        <div class="stat-value" id="st-sleep">—</div>
+        <div class="stat-sub">hours per night</div>
+      </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="chart-grid">
+      <div class="chart-card wide">
+        <div class="chart-title">Weekly Workout Activity</div>
+        <canvas id="weeklyChart" height="100"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Workout Types</div>
+        <canvas id="typeChart" height="140"></canvas>
+      </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">Weight Trend</div>
+        <canvas id="weightChart" height="140"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Daily Nutrition Intake</div>
+        <canvas id="nutritionChart" height="140"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Health Vitals</div>
+        <div class="vitals-grid" id="vitalsGrid">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ USERS ═══════════ -->
+  <section class="page" id="page-users">
+    <header class="page-header">
+      <h1>Users</h1>
+      <button class="btn-primary" onclick="openModal('userModal')">+ Add User</button>
+    </header>
+    <div class="table-wrap">
+      <table class="data-table" id="usersTable">
+        <thead>
+          <tr><th>Name</th><th>Age</th><th>Gender</th><th>Height</th><th>Weight</th><th>Goal</th><th>Email</th><th>Joined</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="usersBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════ WORKOUTS ═══════════ -->
+  <section class="page" id="page-workouts">
+    <header class="page-header">
+      <h1>Workout History</h1>
+      <button class="btn-primary" onclick="openModal('workoutModal')">+ Log Workout</button>
+    </header>
+    <div class="filter-bar">
+      <select id="workoutTypeFilter" onchange="loadWorkouts()">
+        <option value="">All Types</option>
+        <option>Cardio</option><option>Strength</option><option>Yoga</option>
+        <option>HIIT</option><option>Cycling</option><option>Swimming</option>
+        <option>Pilates</option><option>Boxing</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table" id="workoutsTable">
+        <thead>
+          <tr><th>Date</th><th>User</th><th>Type</th><th>Duration</th><th>Calories</th><th>Intensity</th><th>Exercises</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="workoutsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════ HEALTH ═══════════ -->
+  <section class="page" id="page-health">
+    <header class="page-header">
+      <h1>Health Records</h1>
+      <button class="btn-primary" onclick="openModal('healthModal')">+ Add Record</button>
+    </header>
+    <div class="table-wrap">
+      <table class="data-table" id="healthTable">
+        <thead>
+          <tr><th>Date</th><th>User</th><th>Weight</th><th>BMI</th><th>BP</th><th>Heart Rate</th><th>Steps</th><th>Sleep</th><th>Water</th><th>Mood</th></tr>
+        </thead>
+        <tbody id="healthBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════ DIET ═══════════ -->
+  <section class="page" id="page-diet">
+    <header class="page-header">
+      <h1>Diet Plans</h1>
+      <button class="btn-primary" onclick="openModal('dietModal')">+ Add Meal</button>
+    </header>
+    <div class="table-wrap">
+      <table class="data-table" id="dietTable">
+        <thead>
+          <tr><th>Date</th><th>User</th><th>Meal</th><th>Food Item</th><th>Calories</th><th>Protein</th><th>Carbs</th><th>Fat</th><th>Qty</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="dietBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- ════════ MODALS ════════ -->
+
+<!-- User Modal -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Add User</h2><button onclick="closeModal('userModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Full Name</label><input type="text" id="u-name" placeholder="John Doe"/></div>
+        <div class="form-group"><label>Age</label><input type="number" id="u-age" placeholder="25"/></div>
+        <div class="form-group"><label>Gender</label>
+          <select id="u-gender"><option>Male</option><option>Female</option><option>Other</option></select>
+        </div>
+        <div class="form-group"><label>Email</label><input type="email" id="u-email" placeholder="john@email.com"/></div>
+        <div class="form-group"><label>Height (cm)</label><input type="number" id="u-height" placeholder="175"/></div>
+        <div class="form-group"><label>Weight (kg)</label><input type="number" id="u-weight" placeholder="70"/></div>
+        <div class="form-group"><label>Goal</label>
+          <select id="u-goal">
+            <option>Lose Weight</option><option>Gain Muscle</option><option>Maintain</option>
+            <option>Build Endurance</option><option>Flexibility</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-primary" onclick="saveUser()">Save User</button></div>
+  </div>
+</div>
+
+<!-- Workout Modal -->
+<div class="modal-overlay" id="workoutModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Log Workout</h2><button onclick="closeModal('workoutModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>User</label>
+          <select id="w-user"></select>
+        </div>
+        <div class="form-group"><label>Date</label><input type="date" id="w-date"/></div>
+        <div class="form-group"><label>Type</label>
+          <select id="w-type">
+            <option>Cardio</option><option>Strength</option><option>Yoga</option>
+            <option>HIIT</option><option>Cycling</option><option>Swimming</option>
+            <option>Pilates</option><option>Boxing</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Duration (min)</label><input type="number" id="w-duration" placeholder="45"/></div>
+        <div class="form-group"><label>Calories Burned</label><input type="number" id="w-calories" placeholder="350"/></div>
+        <div class="form-group"><label>Intensity</label>
+          <select id="w-intensity"><option>low</option><option selected>medium</option><option>high</option></select>
+        </div>
+        <div class="form-group full"><label>Notes</label><input type="text" id="w-notes" placeholder="How did it go?"/></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-primary" onclick="saveWorkout()">Save Workout</button></div>
+  </div>
+</div>
+
+<!-- Health Modal -->
+<div class="modal-overlay" id="healthModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Add Health Record</h2><button onclick="closeModal('healthModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>User</label><select id="h-user"></select></div>
+        <div class="form-group"><label>Date</label><input type="date" id="h-date"/></div>
+        <div class="form-group"><label>Weight (kg)</label><input type="number" id="h-weight" step="0.1"/></div>
+        <div class="form-group"><label>BMI</label><input type="number" id="h-bmi" step="0.1"/></div>
+        <div class="form-group"><label>BP Systolic</label><input type="number" id="h-sys" placeholder="120"/></div>
+        <div class="form-group"><label>BP Diastolic</label><input type="number" id="h-dia" placeholder="80"/></div>
+        <div class="form-group"><label>Heart Rate</label><input type="number" id="h-hr" placeholder="72"/></div>
+        <div class="form-group"><label>Steps</label><input type="number" id="h-steps" placeholder="8000"/></div>
+        <div class="form-group"><label>Sleep (hrs)</label><input type="number" id="h-sleep" step="0.5"/></div>
+        <div class="form-group"><label>Water (L)</label><input type="number" id="h-water" step="0.1"/></div>
+        <div class="form-group"><label>Mood</label>
+          <select id="h-mood"><option>excellent</option><option>good</option><option>average</option><option>poor</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-primary" onclick="saveHealth()">Save Record</button></div>
+  </div>
+</div>
+
+<!-- Diet Modal -->
+<div class="modal-overlay" id="dietModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Add Meal</h2><button onclick="closeModal('dietModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>User</label><select id="d-user"></select></div>
+        <div class="form-group"><label>Date</label><input type="date" id="d-date"/></div>
+        <div class="form-group"><label>Meal Type</label>
+          <select id="d-meal"><option>breakfast</option><option>lunch</option><option>dinner</option><option>snack</option></select>
+        </div>
+        <div class="form-group"><label>Food Item</label><input type="text" id="d-food" placeholder="Chicken Breast"/></div>
+        <div class="form-group"><label>Calories</label><input type="number" id="d-cal"/></div>
+        <div class="form-group"><label>Protein (g)</label><input type="number" id="d-protein"/></div>
+        <div class="form-group"><label>Carbs (g)</label><input type="number" id="d-carbs"/></div>
+        <div class="form-group"><label>Fat (g)</label><input type="number" id="d-fat"/></div>
+        <div class="form-group"><label>Quantity</label><input type="text" id="d-qty" placeholder="1 serving"/></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-primary" onclick="saveDiet()">Save Meal</button></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
